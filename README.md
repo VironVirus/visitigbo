@@ -21,6 +21,8 @@ The public web app starts at [http://localhost:3000](http://localhost:3000). The
 
 ```sh
 cp .env.example packages/db/.env
+cp .env.example apps/web/.env
+cp .env.example apps/worker/.env
 docker compose up -d --wait
 pnpm db:reset
 pnpm db:migrate
@@ -28,6 +30,8 @@ pnpm db:seed
 ```
 
 PostgreSQL and Redis run in Docker. The default Settings are seeded without overwriting values an administrator has changed. The local database credentials in `.env.example` are for development only.
+
+The web app and worker validate core environment values at startup. Provider credentials are required when their `ENABLE_*` flag is true or when a production server starts. The Next.js build validates core values, then checks provider values when the server starts.
 
 ## Checks
 

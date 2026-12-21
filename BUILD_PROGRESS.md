@@ -11,7 +11,7 @@ Spec: `OTA_SOFTWARE_BREAKDOWN.md` · Rules: `AGENTS.md`
 | Field | Value |
 |---|---|
 | Current phase | Phase 0 |
-| Next ticket | T-003 |
+| Next ticket | T-004 |
 | Last updated | 2026-12-21 |
 | Last green check (typecheck, lint, test, build) | 2026-12-21 / T-001 |
 | Blocked by | none |
@@ -44,7 +44,7 @@ A phase is only closed when the human has checked the gate and ticked it.
 ### Phase 0: Foundations
 - [x] T-001 Turborepo + pnpm, TypeScript, ESLint, Prettier, Husky, standard scripts (`db:*` scripts are stubs until T-002)
 - [x] T-002 Docker Compose (Postgres, Redis), the whole Prisma schema (spec section 6) in one initial migration, SQL constraints, minimal seed (default Settings)
-- [ ] T-003 Env validation package, config loader reading `Setting` with spec section 2 defaults
+- [x] T-003 Env validation package, config loader reading `Setting` with spec section 2 defaults
 - [ ] T-004 Auth.js, roles, RBAC helpers (`requireRole`, `requireHotelAccess`) + cross-hotel access test
 - [ ] T-005 GitHub Actions: lint, typecheck, test, build
 - [ ] T-006 Design tokens, layout shells (public, extranet, admin), shadcn setup
@@ -200,6 +200,7 @@ Decisions 1 to 15 are answered. 16 to 18 are open items with a proposed default.
 | @types/react | 19.3.4 | React type definitions | T-001 |
 | @types/react-dom | 19.3.0 | React DOM type definitions | T-001 |
 | prisma, @prisma/client | 6.19.3 | Schema, migration and database client | T-002 |
+| zod | 4.6.7 | Validate environment and Settings values | T-003 |
 
 ---
 
@@ -248,6 +249,7 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 |---|---|---|---|---|
 | 2026-12-21 | Phase 0 / T-001 | Web and worker start; typecheck, lint, test, build and formatting checks pass. | T-001 commit | Repository initialised; startup smoke tests added; database scripts remain stubs until T-002. |
 | 2026-12-21 | Phase 0 / T-002 | Postgres and Redis healthy; initial migration, reset, seed, real-database tests, typecheck, lint and build pass. | T-002 commit | Schema matches spec section 6. Seed preserves edited Settings. |
+| 2026-12-21 | Phase 0 / T-003 | Environment validation and Settings loader tested; typecheck, lint, test and build pass. | T-003 commit | Core variables checked at build/startup, provider variables at server startup. |
 
 ---
 

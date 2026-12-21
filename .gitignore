@@ -7,4 +7,5 @@ coverage/
 .env.*
 !.env.example
 *.tsbuildinfo
+apps/web/next-env.d.ts
 .DS_Store

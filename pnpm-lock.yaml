@@ -20,6 +20,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@travel-igbo/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       next:
         specifier: ^16.1.0
         version: 16.5.3(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -30,9 +33,6 @@ importers:
         specifier: ^19.2.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@travel-igbo/config':
-        specifier: workspace:*
-        version: link:../../packages/config
       '@types/node':
         specifier: ^24.10.0
         version: 24.19.5
@@ -53,10 +53,11 @@ importers:
         version: 4.1.12(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   apps/worker:
-    devDependencies:
+    dependencies:
       '@travel-igbo/config':
         specifier: workspace:*
         version: link:../../packages/config
+    devDependencies:
       '@types/node':
         specifier: ^24.10.0
         version: 24.19.5
@@ -74,16 +75,29 @@ importers:
         version: 4.1.12(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   packages/config:
+    dependencies:
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
     devDependencies:
       '@eslint/js':
         specifier: ^9.39.0
         version: 9.39.5
+      '@types/node':
+        specifier: ^24.10.0
+        version: 24.19.5
       eslint:
         specifier: ^9.39.0
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
       typescript-eslint:
         specifier: ^8.46.0
         version: 8.76.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.12(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   packages/db:
     dependencies:
@@ -1701,6 +1715,9 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
 
   '@emnapi/runtime@1.11.3':
@@ -3029,3 +3046,5 @@ snapshots:
   word-wrap@1.2.5: {}
 
   yocto-queue@0.1.0: {}
+
+  zod@4.6.7: {}
