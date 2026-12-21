@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: travel_igbo
+          POSTGRES_PASSWORD: local_only_password
+          POSTGRES_DB: travel_igbo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U travel_igbo -d travel_igbo"
+          --health-interval 2s --health-timeout 2s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/setup@v1
+        with:
+          version: 11.25.0
+          runtime: node@24
+          cache: true
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Set local test configuration
+        run: |
+          cp .env.example apps/web/.env
+          cp .env.example apps/worker/.env
+          cp .env.example packages/db/.env
+      - name: Prepare database
+        run: |
+          pnpm --filter @travel-igbo/db build
+          pnpm db:migrate
+          pnpm db:seed
+      - name: Check
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build
