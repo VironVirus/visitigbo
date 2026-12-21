@@ -11,10 +11,10 @@ Spec: `OTA_SOFTWARE_BREAKDOWN.md` · Rules: `AGENTS.md`
 | Field | Value |
 |---|---|
 | Current phase | Phase 0 |
-| Next ticket | T-006 |
+| Next ticket | Gate 0 review, then T-101 |
 | Last updated | 2026-12-21 |
-| Last green check (typecheck, lint, test, build) | 2026-12-21 / T-004 |
-| Blocked by | None for T-006; Sentry account and DSN are optional locally for T-007 |
+| Last green check (typecheck, lint, test, build) | 2026-12-21 / T-007 |
+| Blocked by | Human Gate 0 review before Phase 1; real Sentry delivery check waits for a human-provided DSN |
 | Spec version | 1.2.1 |
 
 Legend: `[-]` deferred · `[ ]` not started · `[~]` in progress · `[x]` done and checks pass · `[!]` blocked (reason in notes)
@@ -47,8 +47,8 @@ A phase is only closed when the human has checked the gate and ticked it.
 - [x] T-003 Env validation package, config loader reading `Setting` with spec section 2 defaults
 - [x] T-004 Auth.js, roles, RBAC helpers (`requireRole`, `requireHotelAccess`) + cross-hotel access test
 - [x] T-005 GitHub Actions: lint, typecheck, test, build ([PR #1 check passed](https://github.com/VironVirus/visitigbo/actions/runs/50755658588))
-- [ ] T-006 Design tokens, layout shells (public, extranet, admin), shadcn setup
-- [ ] T-007 Sentry (DSN optional locally) and Pino logging; real Sentry event checked once you provide the DSN
+- [x] T-006 Design tokens, layout shells (public, extranet, admin), shadcn setup
+- [x] T-007 Sentry (DSN optional locally) and Pino logging; mock-transport event verified, real Sentry event pending DSN
 
 ### Phase 1: Hotels, rooms and inventory
 - [ ] T-101 Seed: five South East states, cities (Enugu live), amenities
@@ -179,6 +179,8 @@ Decisions 1 to 15 are answered. 16 to 18 are open items with a proposed default.
 | Date | Service | What was verified | Source page |
 |---|---|---|---|
 | 2026-12-21 | Auth.js | Next.js setup uses `next-auth@beta`, `auth.ts` and an App Router route. Credentials require JWT sessions and custom verification. The official Prisma adapter schema uses `User.emailVerified` and `User.image`, which differ from spec section 6. | [Installation](https://authjs.dev/getting-started/installation?framework=Next.js), [Credentials](https://authjs.dev/getting-started/providers/credentials), [Prisma adapter](https://authjs.dev/getting-started/adapters/prisma) |
+| 2026-12-21 | Tailwind and shadcn/ui | Tailwind v4 on Next.js uses `@tailwindcss/postcss`; shadcn/ui uses `components.json` and semantic CSS variables. | [Tailwind Next.js installation](https://tailwindcss.com/docs/installation/framework-guides/nextjs), [shadcn manual installation](https://ui.shadcn.com/docs/installation/manual) |
+| 2026-12-21 | Sentry and Pino | Next.js App Router server instrumentation uses `instrumentation.ts`, server config and `captureRequestError`; Node SDK supports a custom transport; Pino emits structured JSON. | [Sentry Next.js manual setup](https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/), [Sentry options](https://docs.sentry.io/platforms/javascript/configuration/options/), [Pino](https://getpino.io/) |
 
 ---
 
@@ -204,6 +206,14 @@ Decisions 1 to 15 are answered. 16 to 18 are open items with a proposed default.
 | next-auth | 5.0.0-beta.32 | Auth.js credentials sign-in and sessions | T-004 |
 | argon2 | 0.45.3 | Verify password hashes | T-004 |
 | @auth/prisma-adapter | 2.11.3 | Persist Auth.js OAuth accounts and verification tokens | T-004 |
+| tailwindcss, @tailwindcss/postcss | 4.3.5 | Responsive styling and PostCSS integration | T-006 |
+| postcss | 8.5.35 | Tailwind's PostCSS host | T-006 |
+| class-variance-authority | 0.7.1 | shadcn Button variants | T-006 |
+| cn | 0.5.2 | Merge shadcn component classes | T-006 |
+| radix-ui | 1.9.1 | shadcn Button Slot support | T-006 |
+| @sentry/nextjs | 11.28.0 | Capture web server errors when enabled | T-007 |
+| @sentry/node | 11.28.0 | Capture worker errors with optional DSN | T-007 |
+| pino | 10.4.0 | Structured, allowlisted server logs | T-007 |
 
 ---
 
@@ -213,7 +223,7 @@ Anything not stated in the spec that the AI had to assume. The human reviews the
 
 | # | Ticket | Assumption | Approved? |
 |---|---|---|---|
-| | | | |
+| 1 | T-006 | Neutral and green tokens are provisional while `APP_NAME` remains a working name. | Pending brand decision |
 
 ---
 
@@ -244,6 +254,7 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 |---|---|---|---|---|
 | 1 | T-001 | Browser test scripts remain ticket-scoped placeholders. | low | Phase 4 |
 | 2 | M1 | Google sign-in, magic links, login rate limiting and optional 2FA are not yet implemented. T-004 acceptance covers cross-hotel RBAC, which passes. | medium | Future auth ticket |
+| 3 | T-007 | Browser-side Sentry capture and real Sentry delivery are not verified; the server and worker integration passed with a mock transport. | medium | Human DSN / later instrumentation |
 
 ---
 
@@ -258,6 +269,8 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 | 2026-12-21 | Phase 0 / T-004 | Adapter schema updated; empty-database reset, migrate and seed, cross-hotel test, typecheck, lint, test, build pass. | T-004 follow-up commit | OAuth and magic links require later implementation and provider setup. |
 | 2026-12-21 | Phase 0 / T-005 | GitHub Actions workflow created with Postgres and Redis services; YAML and local checks pass; web and auth endpoints return HTTP 200 while worker starts. | T-005 partial commit | No Git remote, so a pull request pipeline cannot yet be verified. |
 | 2026-12-21 | Phase 0 / T-005 | Pull request CI check passed on GitHub. | T-005 follow-up commit | [PR #1](https://github.com/VironVirus/visitigbo/pull/1); run 50755658588. |
+| 2026-12-21 | Phase 0 / T-006 | Public, extranet and admin shells render; shell test, full suite and 360 px browser checks pass. | T-006 commit | shadcn Button generated by official CLI; no horizontal overflow at 360 px. |
+| 2026-12-21 | Phase 0 / T-007 | Worker Sentry event reaches a mock transport without message or source context; Pino allowlist test, full suite and build pass. | T-007 commit | Real Sentry delivery deferred until DSN is supplied. |
 
 ---
 

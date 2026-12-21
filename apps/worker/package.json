@@ -19,6 +19,8 @@
     "vitest": "^4.0.0"
   },
   "dependencies": {
-    "@travel-igbo/config": "workspace:*"
+    "@sentry/node": "^11.28.0",
+    "@travel-igbo/config": "workspace:*",
+    "@travel-igbo/observability": "workspace:*"
   }
 }

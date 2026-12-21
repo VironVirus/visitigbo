@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import { validateCoreEnv } from '@travel-igbo/config/env';
 
 validateCoreEnv(process.env);
@@ -8,4 +9,6 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
 };
 
-export default nextConfig;
+export default process.env.ENABLE_SENTRY === 'true'
+  ? withSentryConfig(nextConfig, { silent: true })
+  : nextConfig;
