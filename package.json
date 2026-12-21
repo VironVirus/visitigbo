@@ -1,0 +1,27 @@
+{
+  "name": "travel-igbo",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "test:e2e": "turbo test:e2e",
+    "db:migrate": "node scripts/db-pending.mjs migrate",
+    "db:seed": "node scripts/db-pending.mjs seed",
+    "db:reset": "node scripts/db-pending.mjs reset",
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.8"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "@travel-igbo/config/tsconfig/base",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src/**/*.ts"]
+}

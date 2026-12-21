@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+.turbo
+pnpm-lock.yaml
+AGENTS.md
+BUILD_PROGRESS.md
+OTA_SOFTWARE_BREAKDOWN.md
+next-env.d.ts
