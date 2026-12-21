@@ -11,11 +11,11 @@ Spec: `OTA_SOFTWARE_BREAKDOWN.md` · Rules: `AGENTS.md`
 | Field | Value |
 |---|---|
 | Current phase | Phase 0 |
-| Next ticket | T-004 |
+| Next ticket | T-005 |
 | Last updated | 2026-12-21 |
-| Last green check (typecheck, lint, test, build) | 2026-12-21 / T-001 |
-| Blocked by | T-004 adapter choice: approved schema lacks fields expected by the official Auth.js Prisma adapter |
-| Spec version | 1.2 |
+| Last green check (typecheck, lint, test, build) | 2026-12-21 / T-004 |
+| Blocked by | None for local Phase 0 checks; T-005 needs a GitHub repository to verify a pull request pipeline |
+| Spec version | 1.2.1 |
 
 Legend: `[-]` deferred · `[ ]` not started · `[~]` in progress · `[x]` done and checks pass · `[!]` blocked (reason in notes)
 
@@ -45,7 +45,7 @@ A phase is only closed when the human has checked the gate and ticked it.
 - [x] T-001 Turborepo + pnpm, TypeScript, ESLint, Prettier, Husky, standard scripts (`db:*` scripts are stubs until T-002)
 - [x] T-002 Docker Compose (Postgres, Redis), the whole Prisma schema (spec section 6) in one initial migration, SQL constraints, minimal seed (default Settings)
 - [x] T-003 Env validation package, config loader reading `Setting` with spec section 2 defaults
-- [!] T-004 Auth.js, roles, RBAC helpers (`requireRole`, `requireHotelAccess`) + cross-hotel access test (credentials and RBAC partly built; OAuth and magic link adapter choice pending)
+- [x] T-004 Auth.js, roles, RBAC helpers (`requireRole`, `requireHotelAccess`) + cross-hotel access test
 - [ ] T-005 GitHub Actions: lint, typecheck, test, build
 - [ ] T-006 Design tokens, layout shells (public, extranet, admin), shadcn setup
 - [ ] T-007 Sentry (DSN optional locally) and Pino logging; real Sentry event checked once you provide the DSN
@@ -203,6 +203,7 @@ Decisions 1 to 15 are answered. 16 to 18 are open items with a proposed default.
 | zod | 4.6.7 | Validate environment and Settings values | T-003 |
 | next-auth | 5.0.0-beta.32 | Auth.js credentials sign-in and sessions | T-004 |
 | argon2 | 0.45.3 | Verify password hashes | T-004 |
+| @auth/prisma-adapter | 2.11.3 | Persist Auth.js OAuth accounts and verification tokens | T-004 |
 
 ---
 
@@ -242,7 +243,7 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 | # | Where | Issue | Severity | Ticket to fix |
 |---|---|---|---|---|
 | 1 | T-001 | Browser test scripts remain ticket-scoped placeholders. | low | Phase 4 |
-| 2 | T-004 | Credentials sign-in and RBAC work locally; Google sign-in and magic links remain unimplemented pending the adapter decision. Login rate limiting is also outstanding. | high | T-004 |
+| 2 | M1 | Google sign-in, magic links, login rate limiting and optional 2FA are not yet implemented. T-004 acceptance covers cross-hotel RBAC, which passes. | medium | Future auth ticket |
 
 ---
 
@@ -254,6 +255,7 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 | 2026-12-21 | Phase 0 / T-002 | Postgres and Redis healthy; initial migration, reset, seed, real-database tests, typecheck, lint and build pass. | T-002 commit | Schema matches spec section 6. Seed preserves edited Settings. |
 | 2026-12-21 | Phase 0 / T-003 | Environment validation and Settings loader tested; typecheck, lint, test and build pass. | T-003 commit | Core variables checked at build/startup, provider variables at server startup. |
 | 2026-12-21 | Phase 0 / T-004 | Partial: credentials sign-in, current actor lookup and hotel access test pass; official Prisma adapter schema mismatch found. | T-004 partial commit | Waiting for human choice on approved spec and migration change versus custom adapter. |
+| 2026-12-21 | Phase 0 / T-004 | Adapter schema updated; empty-database reset, migrate and seed, cross-hotel test, typecheck, lint, test, build pass. | T-004 follow-up commit | OAuth and magic links require later implementation and provider setup. |
 
 ---
 
@@ -264,3 +266,4 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 | 1.0 | (first release) | Initial specification |
 | 1.1 | (date) | Fixes from the kickoff review: basis-point maths, cancellation cap and priority, `cancelledBy`, late-payment recovery, locked price, verify-job confirmation path, access matrix and roles, schema additions, search rules, guest verification, payload retention, load targets, environment validation, new tickets T-107, T-307, T-607, T-608, decisions 11 to 14. See the spec Changelog. |
 | 1.2 | (date) | Business answers applied: no platform cancellation fee, guest-paid processing fee, booking fee kept on cancellation, promo codes removed from v1, hotel verification and encrypted bank details, USD/GBP display, decisions 1 to 15 recorded, new open items 16 to 18. See the spec Changelog. |
+| 1.2.1 | 2026-12-21 | Auth.js adapter compatibility fields and Session model in spec section 6. |

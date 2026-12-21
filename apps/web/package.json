@@ -11,6 +11,7 @@
     "test:e2e": "node scripts/e2e-pending.mjs"
   },
   "dependencies": {
+    "@auth/prisma-adapter": "^2.11.3",
     "@prisma/client": "^6.19.0",
     "@travel-igbo/config": "workspace:*",
     "argon2": "^0.45.3",

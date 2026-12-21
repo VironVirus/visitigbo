@@ -440,16 +440,18 @@ enum InvoiceStatus {
 
 model User {
   id              String    @id @default(uuid())
-  name            String
-  email           String    @unique
+  name            String?
+  email           String?   @unique
+  image           String?
   phone           String?
   passwordHash    String?
   role            Role      @default(GUEST)
-  emailVerifiedAt DateTime?
+  emailVerified   DateTime? @map("emailVerifiedAt")
   createdAt       DateTime  @default(now())
   staff           HotelStaff[]
   bookings        Booking[]
   accounts        Account[]
+  sessions        Session[]
   passwordResets  PasswordResetToken[]
   twoFactor       TwoFactor?
 }
@@ -471,6 +473,14 @@ model Account {
   session_state     String?
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model VerificationToken {
@@ -1875,6 +1885,9 @@ Decisions 1 to 15 are answered. Decisions 16 to 18 are open items with a propose
 ---
 
 ## Changelog
+
+**v1.2.1** (Auth.js adapter compatibility)
+- Added the adapter-required optional `User.name`, `User.email`, `User.image`, mapped `User.emailVerified`, and `Session` relation in section 6. Existing email-backed accounts remain unique. Credentials sessions use JWT.
 
 **v1.1** (review fixes)
 - Rates are integer basis points; `bps()` uses integer maths only (7.1).
