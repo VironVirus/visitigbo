@@ -6,6 +6,7 @@ Foundation for a South East Nigeria hotel booking marketplace. `Travel Igbo` is 
 
 - Node.js 24 or newer
 - pnpm 11
+- Docker Desktop
 
 ## Run
 
@@ -14,7 +15,19 @@ pnpm install
 pnpm dev
 ```
 
-The public web app starts at [http://localhost:3000](http://localhost:3000). The worker starts alongside it and reports that it is ready. Database and queue integration follow in T-002 and subsequent tickets.
+The public web app starts at [http://localhost:3000](http://localhost:3000). The worker starts alongside it and reports that it is ready. Database services are available locally; queue jobs follow in later tickets.
+
+## Local database
+
+```sh
+cp .env.example packages/db/.env
+docker compose up -d --wait
+pnpm db:reset
+pnpm db:migrate
+pnpm db:seed
+```
+
+PostgreSQL and Redis run in Docker. The default Settings are seeded without overwriting values an administrator has changed. The local database credentials in `.env.example` are for development only.
 
 ## Checks
 
@@ -25,4 +38,4 @@ pnpm test
 pnpm build
 ```
 
-The `db:*` scripts are explicit placeholders until T-002. Browser tests begin when guest flows are added.
+Browser tests begin when guest flows are added.

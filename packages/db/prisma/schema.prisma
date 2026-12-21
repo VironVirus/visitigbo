@@ -1,0 +1,662 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GUEST
+  HOTEL_USER
+  SUPPORT
+  CONTENT_EDITOR
+  ADMIN
+}
+
+enum HotelRole {
+  OWNER
+  STAFF
+}
+
+enum CancelledBy {
+  GUEST
+  HOTEL
+  PLATFORM
+  SYSTEM
+}
+
+enum State {
+  ENUGU
+  ANAMBRA
+  IMO
+  ABIA
+  EBONYI
+}
+
+enum HotelStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum BookingStatus {
+  HELD
+  PENDING_PAYMENT
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  EXPIRED
+}
+
+enum BookingSource {
+  DIRECT
+  GOOGLE
+  SOCIAL
+  EVENT_BLOCK
+  ADMIN
+  OTHER
+}
+
+enum PayMode {
+  PREPAID
+  DEPOSIT
+  PAY_AT_HOTEL
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum LedgerAccount {
+  PAYSTACK_CLEARING
+  CUSTOMER_FUNDS_HELD
+  HOTEL_PAYABLE
+  REFUNDS_PAYABLE
+  REVENUE_COMMISSION
+  REVENUE_BOOKING_FEE
+  PAYMENT_FEES_RECOVERED
+  REVENUE_HOTEL_FEES
+  VAT_PAYABLE
+  PAYMENT_FEES_EXPENSE
+  RECEIVABLE
+  BANK
+}
+
+enum PayoutStatus {
+  DRAFT
+  APPROVED
+  PAID
+  FAILED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  VOID
+}
+
+model User {
+  id              String    @id @default(uuid())
+  name            String
+  email           String    @unique
+  phone           String?
+  passwordHash    String?
+  role            Role      @default(GUEST)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  staff           HotelStaff[]
+  bookings        Booking[]
+  accounts        Account[]
+  passwordResets  PasswordResetToken[]
+  twoFactor       TwoFactor?
+}
+
+// Auth.js adapter tables (OAuth and magic link). Credentials login uses JWT sessions.
+// VERIFY the exact adapter models against the current Auth.js documentation.
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TwoFactor {
+  userId            String    @id
+  secretEncrypted   String
+  recoveryCodesHash Json?
+  enabledAt         DateTime?
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StaffInvite {
+  id          String    @id @default(uuid())
+  hotelId     String
+  email       String
+  role        HotelRole @default(STAFF)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  invitedById String
+  hotel       Hotel     @relation(fields: [hotelId], references: [id])
+}
+
+model City {
+  id     String  @id @default(uuid())
+  state  State
+  name   String
+  slug   String  @unique
+  lat    Float
+  lng    Float
+  isLive Boolean @default(false)
+  hotels Hotel[]
+  guides Guide[]
+  places Place[]
+  events LocalEvent[]
+  interests InterestSubmission[]
+}
+
+model Hotel {
+  id                String      @id @default(uuid())
+  cityId            String
+  city              City        @relation(fields: [cityId], references: [id])
+  name              String
+  slug              String      @unique
+  description       String
+  starRating        Int?
+  address           String
+  lat               Float
+  lng               Float
+  phone             String
+  email             String
+  checkInTime       String      @default("14:00")
+  checkOutTime      String      @default("12:00")
+  status            HotelStatus @default(DRAFT)
+  commissionBps     Int?        // overrides commission.rate for this hotel, in basis points
+  vatRegistered     Boolean     @default(false)
+  cacNumber         String?
+  tin               String?
+  bankName          String?
+  bankAccountNumberEncrypted String?   // AES-256-GCM, key from BANK_ACCOUNT_ENCRYPTION_KEY; decrypted only for payout export
+  bankAccountLast4  String?             // shown masked in the UI
+  bankAccountVerifiedAt DateTime?       // set when the account name is confirmed to match the business
+  bankAccountName   String?
+  googlePlaceId     String?
+  isTest            Boolean     @default(false)   // internal test hotel: hidden from search, reports and Google
+  ratingAvg         Float?
+  ratingCount       Int         @default(0)
+  createdAt         DateTime    @default(now())
+  staff             HotelStaff[]
+  roomTypes         RoomType[]
+  images            HotelImage[]
+  amenities         HotelAmenity[]
+  policies          CancellationPolicy[]
+  bookings          Booking[]
+  reviews           Review[]
+  invoices          Invoice[]
+  featured          FeaturedListing[]
+  googleMap         GoogleHotelMap?
+  eventBlocks       EventBlock[]
+  staffInvites      StaffInvite[]
+  subscriptions     HotelSubscription[]
+}
+
+model HotelStaff {
+  id      String @id @default(uuid())
+  hotelId String
+  userId  String
+  role    HotelRole @default(STAFF)
+  hotel   Hotel  @relation(fields: [hotelId], references: [id])
+  user    User   @relation(fields: [userId], references: [id])
+  @@unique([hotelId, userId])
+}
+
+model Amenity {
+  id     String @id @default(uuid())
+  name   String @unique
+  icon   String?
+  hotels HotelAmenity[]
+}
+
+model HotelAmenity {
+  hotelId   String
+  amenityId String
+  hotel     Hotel   @relation(fields: [hotelId], references: [id])
+  amenity   Amenity @relation(fields: [amenityId], references: [id])
+  @@id([hotelId, amenityId])
+}
+
+model HotelImage {
+  id         String  @id @default(uuid())
+  hotelId    String
+  roomTypeId String?
+  url        String
+  alt        String?
+  sortOrder  Int     @default(0)
+  hotel      Hotel   @relation(fields: [hotelId], references: [id])
+}
+
+model RoomType {
+  id          String   @id @default(uuid())
+  hotelId     String
+  name        String
+  description String?
+  maxAdults   Int
+  maxChildren Int      @default(0)
+  bedConfig   String?
+  totalUnits  Int
+  active      Boolean  @default(true)
+  hotel       Hotel    @relation(fields: [hotelId], references: [id])
+  ratePlans   RatePlan[]
+  inventory   InventoryDay[]
+  bookings    Booking[]
+}
+
+model CancellationPolicy {
+  id      String @id @default(uuid())
+  hotelId String
+  name    String
+  // [{ "hoursBeforeCheckIn": 48, "penaltyBps": 0 }, { "hoursBeforeCheckIn": 0, "penaltyBps": 10000 }]  (penaltyBps is 0 to 10000)
+  rules   Json
+  hotel   Hotel  @relation(fields: [hotelId], references: [id])
+  plans   RatePlan[]
+}
+
+model RatePlan {
+  id                   String   @id @default(uuid())
+  roomTypeId           String
+  name                 String
+  mealPlan             String   @default("ROOM_ONLY")
+  cancellationPolicyId String
+  minStay              Int      @default(1)
+  maxStay              Int?
+  payMode              PayMode  @default(PREPAID)
+  depositPct           Float?
+  roomType             RoomType @relation(fields: [roomTypeId], references: [id])
+  policy               CancellationPolicy @relation(fields: [cancellationPolicyId], references: [id])
+  rates                RateDay[]
+  bookings             Booking[]
+}
+
+model InventoryDay {
+  id           String   @id @default(uuid())
+  roomTypeId   String
+  date         DateTime @db.Date
+  unitsTotal   Int
+  unitsBooked  Int      @default(0)
+  unitsHeld    Int      @default(0)
+  unitsBlocked Int      @default(0)
+  closed       Boolean  @default(false)
+  roomType     RoomType @relation(fields: [roomTypeId], references: [id])
+  @@unique([roomTypeId, date])
+  @@index([date])
+}
+
+model RateDay {
+  id                 String   @id @default(uuid())
+  ratePlanId         String
+  date               DateTime @db.Date
+  priceKobo          Int
+  closed             Boolean  @default(false)
+  closedToArrival    Boolean  @default(false)
+  closedToDeparture  Boolean  @default(false)
+  ratePlan           RatePlan @relation(fields: [ratePlanId], references: [id])
+  @@unique([ratePlanId, date])
+}
+
+model Booking {
+  id                  String        @id @default(uuid())
+  reference           String        @unique
+  hotelId             String
+  roomTypeId          String
+  ratePlanId          String
+  userId              String?
+  guestName           String
+  guestEmail          String
+  guestPhone          String
+  checkIn             DateTime      @db.Date
+  checkOut            DateTime      @db.Date
+  adults              Int
+  children            Int           @default(0)
+  units               Int           @default(1)
+  status              BookingStatus
+  source              BookingSource @default(DIRECT)
+  utm                 Json?
+  eventBlockId        String?
+  holdExpiresAt       DateTime?
+  specialRequests     String?
+
+  // money (kobo), copied from the quote at hold time
+  roomSubtotalKobo    BigInt
+  roomTaxKobo         BigInt
+  bookingFeeKobo      BigInt
+  bookingFeeTaxKobo   BigInt
+  processingFeeKobo   BigInt
+  totalKobo           BigInt
+  commissionKobo      BigInt
+  commissionTaxKobo   BigInt
+  hotelPayoutKobo     BigInt
+
+  // cancellation outcome
+  cancelledAt         DateTime?
+  cancelledBy         CancelledBy?
+  hotelPenaltyKobo    BigInt?
+  hotelPenaltyTaxKobo BigInt?
+  refundKobo          BigInt?
+
+  pricingSnapshot     Json          // full quote + config used. Never edited after creation
+  policySnapshot      Json          // cancellation rules at time of booking
+  createdAt           DateTime      @default(now())
+
+  hotel               Hotel         @relation(fields: [hotelId], references: [id])
+  user                User?         @relation(fields: [userId], references: [id])
+  roomType            RoomType      @relation(fields: [roomTypeId], references: [id])
+  ratePlan            RatePlan      @relation(fields: [ratePlanId], references: [id])
+  eventBlock          EventBlock?   @relation(fields: [eventBlockId], references: [id])
+  nights              BookingNight[]
+  payments            Payment[]
+  review              Review?
+  @@index([hotelId, checkIn])
+  @@index([status, holdExpiresAt])
+}
+
+model BookingNight {
+  id        String   @id @default(uuid())
+  bookingId String
+  date      DateTime @db.Date
+  priceKobo Int
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  bookingId   String
+  provider    String        // "paystack" | "flutterwave"
+  reference   String        @unique
+  amountKobo  BigInt
+  feeKobo     BigInt?
+  status      PaymentStatus @default(PENDING)
+  paidAt      DateTime?
+  raw         Json?       // sanitised fields only (section 16)
+  booking     Booking       @relation(fields: [bookingId], references: [id])
+  refunds     Refund[]
+}
+
+model Refund {
+  id          String   @id @default(uuid())
+  paymentId   String
+  amountKobo  BigInt
+  reason      String
+  providerRef String?
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  payment     Payment  @relation(fields: [paymentId], references: [id])
+}
+
+model LedgerEntry {
+  id         String        @id @default(uuid())
+  groupId    String        // all lines of one posting share a groupId and must balance
+  bookingId  String?
+  payoutId   String?
+  invoiceId  String?
+  account    LedgerAccount
+  debitKobo  BigInt        @default(0)
+  creditKobo BigInt        @default(0)
+  memo       String?
+  createdAt  DateTime      @default(now())
+  @@index([groupId])
+  @@index([bookingId])
+}
+
+model Payout {
+  id          String       @id @default(uuid())
+  hotelId     String
+  periodStart DateTime     @db.Date
+  periodEnd   DateTime     @db.Date
+  grossKobo   BigInt
+  netKobo     BigInt
+  status      PayoutStatus @default(DRAFT)
+  reference   String?
+  paidAt      DateTime?
+  items       PayoutItem[]
+}
+
+model PayoutItem {
+  payoutId  String
+  bookingId String   @unique
+  amountKobo BigInt
+  payout    Payout   @relation(fields: [payoutId], references: [id])
+  @@id([payoutId, bookingId])
+}
+
+model Invoice {
+  id          String        @id @default(uuid())
+  hotelId     String
+  number      String        @unique
+  type        String        // SETUP | SUBSCRIPTION | FEATURED | COMMISSION
+  subtotalKobo Int
+  vatKobo     Int
+  totalKobo   Int
+  status      InvoiceStatus @default(DRAFT)
+  dueDate     DateTime?     @db.Date
+  paidAt      DateTime?
+  hotel       Hotel         @relation(fields: [hotelId], references: [id])
+}
+
+model FeaturedListing {
+  id        String   @id @default(uuid())
+  hotelId   String
+  cityId    String
+  startsOn  DateTime @db.Date
+  endsOn    DateTime @db.Date
+  hotel     Hotel    @relation(fields: [hotelId], references: [id])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  bookingId String   @unique
+  hotelId   String
+  rating    Int
+  title     String?
+  body      String
+  reply     String?
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  hotel     Hotel    @relation(fields: [hotelId], references: [id])
+}
+
+model EventBlock {
+  id          String   @id @default(uuid())
+  hotelId     String
+  code        String   @unique
+  eventName   String
+  organiserName String
+  organiserEmail String
+  startsOn    DateTime @db.Date
+  endsOn      DateTime @db.Date
+  cutoffOn    DateTime @db.Date   // last day to book at the block rate
+  releaseOn   DateTime @db.Date   // unused units return to general inventory
+  hotel       Hotel    @relation(fields: [hotelId], references: [id])
+  allocations EventBlockAllocation[]
+  bookings    Booking[]
+}
+
+model EventBlockAllocation {
+  id           String   @id @default(uuid())
+  eventBlockId String
+  roomTypeId   String
+  ratePlanId   String
+  date         DateTime @db.Date
+  units        Int
+  unitsHeld    Int      @default(0)
+  unitsBooked  Int      @default(0)
+  priceKobo    Int
+  eventBlock   EventBlock @relation(fields: [eventBlockId], references: [id])
+  @@unique([eventBlockId, roomTypeId, date])
+}
+
+model Guide {
+  id        String   @id @default(uuid())
+  cityId    String
+  slug      String   @unique
+  title     String
+  summary   String
+  body      Json
+  coverUrl  String?
+  seoTitle  String?
+  seoDesc   String?
+  publishedAt DateTime?
+  city      City     @relation(fields: [cityId], references: [id])
+}
+
+model Place {
+  id        String   @id @default(uuid())
+  cityId    String
+  slug      String   @unique
+  name      String
+  kind      String   // ATTRACTION | RESTAURANT | NIGHTLIFE | CULTURE | NATURE
+  description String
+  lat       Float
+  lng       Float
+  imageUrl  String?
+  city      City     @relation(fields: [cityId], references: [id])
+}
+
+model LocalEvent {
+  id        String   @id @default(uuid())
+  cityId    String
+  slug      String   @unique
+  title     String
+  startsOn  DateTime @db.Date
+  endsOn    DateTime @db.Date
+  venue     String?
+  lat       Float?
+  lng       Float?
+  description String
+  city      City     @relation(fields: [cityId], references: [id])
+}
+
+model GoogleHotelMap {
+  id             String   @id @default(uuid())
+  hotelId        String   @unique
+  googlePlaceId  String?
+  partnerPropertyId String?   // your stable id for this hotel in the Google feed
+  status         String   @default("UNMAPPED")   // UNMAPPED | PENDING | LIVE | ERROR
+  lastFeedAt     DateTime?
+  lastError      String?
+  hotel          Hotel    @relation(fields: [hotelId], references: [id])
+}
+
+model WebhookEvent {
+  id          String   @id @default(uuid())
+  provider    String
+  eventId     String
+  payload     Json        // sanitised fields only (section 16)
+  processedAt DateTime?
+  createdAt   DateTime @default(now())
+  @@unique([provider, eventId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  entity    String
+  entityId  String
+  action    String
+  diff      Json?
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model NotificationLog {
+  id          String    @id @default(uuid())
+  channel     String    // EMAIL | SMS | WHATSAPP
+  template    String
+  recipient   String    // mask or hash where possible
+  bookingId   String?
+  hotelId     String?
+  status      String    @default("QUEUED")   // QUEUED | SENT | FAILED
+  attempts    Int       @default(0)
+  providerRef String?
+  error       String?
+  createdAt   DateTime  @default(now())
+  sentAt      DateTime?
+  @@index([bookingId])
+  @@index([status, createdAt])
+}
+
+model HotelPlan {
+  id            String   @id @default(uuid())
+  code          String   @unique       // FREE | PRO
+  name          String
+  monthlyKobo   Int
+  entitlements  Json                   // e.g. { "commissionBps": 800, "analytics": true }
+  active        Boolean  @default(true)
+  subscriptions HotelSubscription[]
+}
+
+model HotelSubscription {
+  id       String    @id @default(uuid())
+  hotelId  String
+  planId   String
+  startsOn DateTime  @db.Date
+  endsOn   DateTime? @db.Date
+  status   String    @default("ACTIVE")   // ACTIVE | CANCELLED | PAST_DUE
+  hotel    Hotel     @relation(fields: [hotelId], references: [id])
+  plan     HotelPlan @relation(fields: [planId], references: [id])
+  @@index([hotelId, status])
+}
+
+model InterestSubmission {
+  id        String   @id @default(uuid())
+  kind      String   // GUEST_WAITLIST | HOTEL_INTEREST
+  cityId    String?
+  name      String
+  email     String?
+  phone     String?
+  hotelName String?
+  message   String?
+  createdAt DateTime @default(now())
+  city      City?    @relation(fields: [cityId], references: [id])
+}

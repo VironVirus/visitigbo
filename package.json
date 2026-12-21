@@ -12,9 +12,9 @@
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "test:e2e": "turbo test:e2e",
-    "db:migrate": "node scripts/db-pending.mjs migrate",
-    "db:seed": "node scripts/db-pending.mjs seed",
-    "db:reset": "node scripts/db-pending.mjs reset",
+    "db:migrate": "pnpm --filter @travel-igbo/db db:migrate",
+    "db:seed": "pnpm --filter @travel-igbo/db db:seed",
+    "db:reset": "pnpm --filter @travel-igbo/db db:reset",
     "prepare": "husky",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
