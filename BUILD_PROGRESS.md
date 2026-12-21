@@ -14,7 +14,7 @@ Spec: `OTA_SOFTWARE_BREAKDOWN.md` · Rules: `AGENTS.md`
 | Next ticket | T-004 |
 | Last updated | 2026-12-21 |
 | Last green check (typecheck, lint, test, build) | 2026-12-21 / T-001 |
-| Blocked by | none |
+| Blocked by | T-004 adapter choice: approved schema lacks fields expected by the official Auth.js Prisma adapter |
 | Spec version | 1.2 |
 
 Legend: `[-]` deferred · `[ ]` not started · `[~]` in progress · `[x]` done and checks pass · `[!]` blocked (reason in notes)
@@ -45,7 +45,7 @@ A phase is only closed when the human has checked the gate and ticked it.
 - [x] T-001 Turborepo + pnpm, TypeScript, ESLint, Prettier, Husky, standard scripts (`db:*` scripts are stubs until T-002)
 - [x] T-002 Docker Compose (Postgres, Redis), the whole Prisma schema (spec section 6) in one initial migration, SQL constraints, minimal seed (default Settings)
 - [x] T-003 Env validation package, config loader reading `Setting` with spec section 2 defaults
-- [ ] T-004 Auth.js, roles, RBAC helpers (`requireRole`, `requireHotelAccess`) + cross-hotel access test
+- [!] T-004 Auth.js, roles, RBAC helpers (`requireRole`, `requireHotelAccess`) + cross-hotel access test (credentials and RBAC partly built; OAuth and magic link adapter choice pending)
 - [ ] T-005 GitHub Actions: lint, typecheck, test, build
 - [ ] T-006 Design tokens, layout shells (public, extranet, admin), shadcn setup
 - [ ] T-007 Sentry (DSN optional locally) and Pino logging; real Sentry event checked once you provide the DSN
@@ -178,7 +178,7 @@ Decisions 1 to 15 are answered. 16 to 18 are open items with a proposed default.
 
 | Date | Service | What was verified | Source page |
 |---|---|---|---|
-| | | | |
+| 2026-12-21 | Auth.js | Next.js setup uses `next-auth@beta`, `auth.ts` and an App Router route. Credentials require JWT sessions and custom verification. The official Prisma adapter schema uses `User.emailVerified` and `User.image`, which differ from spec section 6. | [Installation](https://authjs.dev/getting-started/installation?framework=Next.js), [Credentials](https://authjs.dev/getting-started/providers/credentials), [Prisma adapter](https://authjs.dev/getting-started/adapters/prisma) |
 
 ---
 
@@ -201,6 +201,8 @@ Decisions 1 to 15 are answered. 16 to 18 are open items with a proposed default.
 | @types/react-dom | 19.3.0 | React DOM type definitions | T-001 |
 | prisma, @prisma/client | 6.19.3 | Schema, migration and database client | T-002 |
 | zod | 4.6.7 | Validate environment and Settings values | T-003 |
+| next-auth | 5.0.0-beta.32 | Auth.js credentials sign-in and sessions | T-004 |
+| argon2 | 0.45.3 | Verify password hashes | T-004 |
 
 ---
 
@@ -240,6 +242,7 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 | # | Where | Issue | Severity | Ticket to fix |
 |---|---|---|---|---|
 | 1 | T-001 | Browser test scripts remain ticket-scoped placeholders. | low | Phase 4 |
+| 2 | T-004 | Credentials sign-in and RBAC work locally; Google sign-in and magic links remain unimplemented pending the adapter decision. Login rate limiting is also outstanding. | high | T-004 |
 
 ---
 
@@ -250,6 +253,7 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 | 2026-12-21 | Phase 0 / T-001 | Web and worker start; typecheck, lint, test, build and formatting checks pass. | T-001 commit | Repository initialised; startup smoke tests added; database scripts remain stubs until T-002. |
 | 2026-12-21 | Phase 0 / T-002 | Postgres and Redis healthy; initial migration, reset, seed, real-database tests, typecheck, lint and build pass. | T-002 commit | Schema matches spec section 6. Seed preserves edited Settings. |
 | 2026-12-21 | Phase 0 / T-003 | Environment validation and Settings loader tested; typecheck, lint, test and build pass. | T-003 commit | Core variables checked at build/startup, provider variables at server startup. |
+| 2026-12-21 | Phase 0 / T-004 | Partial: credentials sign-in, current actor lookup and hotel access test pass; official Prisma adapter schema mismatch found. | T-004 partial commit | Waiting for human choice on approved spec and migration change versus custom adapter. |
 
 ---
 

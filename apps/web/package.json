@@ -7,14 +7,18 @@
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "node --env-file=.env node_modules/vitest/vitest.mjs run",
     "test:e2e": "node scripts/e2e-pending.mjs"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.0",
     "@travel-igbo/config": "workspace:*",
+    "argon2": "^0.45.3",
     "next": "^16.1.0",
+    "next-auth": "5.0.0-beta.32",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "zod": "^4.3.0"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",
