@@ -11,10 +11,10 @@ Spec: `OTA_SOFTWARE_BREAKDOWN.md` · Rules: `AGENTS.md`
 | Field | Value |
 |---|---|
 | Current phase | Phase 0 |
-| Next ticket | T-005 (pull request verification), then T-006 |
+| Next ticket | T-006 |
 | Last updated | 2026-12-21 |
 | Last green check (typecheck, lint, test, build) | 2026-12-21 / T-004 |
-| Blocked by | T-005 requires a GitHub remote and pull request run; no remote is configured |
+| Blocked by | None for T-006; Sentry account and DSN are optional locally for T-007 |
 | Spec version | 1.2.1 |
 
 Legend: `[-]` deferred · `[ ]` not started · `[~]` in progress · `[x]` done and checks pass · `[!]` blocked (reason in notes)
@@ -46,7 +46,7 @@ A phase is only closed when the human has checked the gate and ticked it.
 - [x] T-002 Docker Compose (Postgres, Redis), the whole Prisma schema (spec section 6) in one initial migration, SQL constraints, minimal seed (default Settings)
 - [x] T-003 Env validation package, config loader reading `Setting` with spec section 2 defaults
 - [x] T-004 Auth.js, roles, RBAC helpers (`requireRole`, `requireHotelAccess`) + cross-hotel access test
-- [!] T-005 GitHub Actions: lint, typecheck, test, build (workflow written and local equivalent passes; awaiting green pull request)
+- [x] T-005 GitHub Actions: lint, typecheck, test, build ([PR #1 check passed](https://github.com/VironVirus/visitigbo/actions/runs/50755658588))
 - [ ] T-006 Design tokens, layout shells (public, extranet, admin), shadcn setup
 - [ ] T-007 Sentry (DSN optional locally) and Pino logging; real Sentry event checked once you provide the DSN
 
@@ -257,6 +257,7 @@ Ideas, bugs elsewhere and missing requirements noticed while working. Do not bui
 | 2026-12-21 | Phase 0 / T-004 | Partial: credentials sign-in, current actor lookup and hotel access test pass; official Prisma adapter schema mismatch found. | T-004 partial commit | Waiting for human choice on approved spec and migration change versus custom adapter. |
 | 2026-12-21 | Phase 0 / T-004 | Adapter schema updated; empty-database reset, migrate and seed, cross-hotel test, typecheck, lint, test, build pass. | T-004 follow-up commit | OAuth and magic links require later implementation and provider setup. |
 | 2026-12-21 | Phase 0 / T-005 | GitHub Actions workflow created with Postgres and Redis services; YAML and local checks pass; web and auth endpoints return HTTP 200 while worker starts. | T-005 partial commit | No Git remote, so a pull request pipeline cannot yet be verified. |
+| 2026-12-21 | Phase 0 / T-005 | Pull request CI check passed on GitHub. | T-005 follow-up commit | [PR #1](https://github.com/VironVirus/visitigbo/pull/1); run 50755658588. |
 
 ---
 
