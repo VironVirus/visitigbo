@@ -1,8 +1,12 @@
 import { validateEnv } from '@travel-igbo/config/env';
+import { createLogger } from '@travel-igbo/observability/logger';
+import { initWorkerSentry } from './sentry';
 
-validateEnv(process.env);
+const env = validateEnv(process.env);
+initWorkerSentry(env.ENABLE_SENTRY === 'true', env.SENTRY_DSN);
 
-process.stdout.write('Worker ready. Queue jobs begin in later tickets.\n');
+const logger = createLogger('worker');
+logger.info('Worker ready. Queue jobs begin in later tickets.');
 
 const keepAlive = setInterval(() => undefined, 60_000);
 
